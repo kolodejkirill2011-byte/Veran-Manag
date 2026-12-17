@@ -8,12 +8,20 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Метод не поддерживается' });
   }
 
-  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_USER_ID } = process.env;
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !ADMIN_USER_ID) {
-    console.error('Missing Vercel environment variables');
-    return res.status(500).json({ error: 'Сервер не настроен. Проверь переменные окружения Vercel.' });
-  }
+ const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_USER_ID } = process.env;
 
+const missing = [];
+
+if (!SUPABASE_URL) missing.push('SUPABASE_URL');
+if (!SUPABASE_SERVICE_ROLE_KEY) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+if (!ADMIN_USER_ID) missing.push('ADMIN_USER_ID');
+
+if (missing.length) {
+  console.error('Missing environment variables:', missing);
+  return res.status(500).json({
+    error: 'Не найдены переменные: ' + missing.join(', ')
+  });
+}
   try {
     const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
     if (!token) return res.status(401).json({ error: 'Требуется вход' });
